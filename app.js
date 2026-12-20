@@ -15,7 +15,7 @@ async function req(url,opt){if(!API||API.startsWith('PASTE'))throw Error('API_UR
 const get=a=>req(API+'?action='+a+'&code='+encodeURIComponent(LS.dw_code||''));
 const call=p=>req(API,{method:'POST',body:JSON.stringify({...p,code:LS.dw_code})});
 async function load(quiet){
-  try{sync('busy');const j=await get('all'),old=S.v;Object.assign(S,j);sync('ok');
+  try{sync('busy');const j=await get('all'),old=S.v;Object.assign(S,j);brand();sync('ok');
     if(quiet&&old&&old!==j.v)toast('Data diperbarui oleh pengguna lain');render();return true}
   catch(e){sync('err');$('lerr').textContent=e.message;return false}}
 async function put(sheet,row){const k=Object.keys(row)[0],a=S[sheet],i=a.findIndex(x=>x[k]===row[k]);i<0?a.push(row):a[i]=row;render();sync('busy');
@@ -40,12 +40,12 @@ const names=k=>S[k].map(x=>x.name);
 const by=x=>x.by?`${esc(x.by)}<small>${new Date(x.at).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</small>`:'-';
 // ---- Render ----
 function render(){if(!LS.dw_user)return;
-  $('inst').textContent=inst();$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  brand();$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   opts('tpic',names('members'),'Pilih PIC');opts('tgroup',names('groups'),'Pilih kelompok');opts('ttype',names('types'),'Pilih jenis');opts('fpic',names('members'),'Semua PIC');opts('amem',names('members'),'Pilih anggota');opts('rmem',names('members'),'Semua anggota');opts('mgrp',names('groups'),'Tanpa kelompok');
   ({dashboard:rDash,input:rTasks,schedule:rSched,attendance:rAtt,reports:rRep,settings:rSet})[page]()}
 function rDash(){const d=today(),ts=S.tasks.filter(t=>t.date===d),done=ts.filter(t=>t.status==='Selesai').length,at=S.attendance.filter(a=>a.date===d),p=ts.length?Math.round(done/ts.length*100):0;
   $('hd').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});$('hg').textContent='Halo, '+me().split(' ')[0]+'.';
-  $('ring').innerHTML=`<div class="ring"><svg width="112" height="112"><circle cx="56" cy="56" r="48" fill="none" stroke="#ffffff30" stroke-width="10"/><circle cx="56" cy="56" r="48" fill="none" stroke="#6ee7a0" stroke-width="10" stroke-linecap="round" stroke-dasharray="${301.6*p/100} 301.6"/></svg><b>${p}%</b></div>`;
+  $('ring').innerHTML=`<div class="ring"><svg width="112" height="112"><circle cx="56" cy="56" r="48" fill="none" stroke="#ffffff40" stroke-width="10"/><circle cx="56" cy="56" r="48" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${301.6*p/100} 301.6"/></svg><b>${p}%</b></div>`;
   $('stats').innerHTML=[['Total anggota',S.members.length,'#12844a'],['Tugas hari ini',ts.length,'#1c4fa3'],['Tugas selesai',done,'#13683a'],['Hadir hari ini',at.filter(a=>a.status==='Hadir').length,'#b45f06']].map(s=>`<div class="stat" style="--c:${s[2]}"><strong>${s[1]}</strong><span>${s[0]}</span></div>`).join('');
   $('dt').innerHTML=ts.map(t=>`<div class="item"><div><b>${esc(t.desc)}</b><small>${esc(t.pic)} · ${esc(t.time)}</small></div>${tag(t.status)}</div>`).join('')||'<div class="empty">Belum ada pekerjaan hari ini. Tambahkan di menu Input pekerjaan.</div>';
   $('da').innerHTML=['Hadir','Izin','Sakit','Tidak hadir'].map(s=>`<div class="item">${tag(s)}<b>${at.filter(a=>a.status===s).length}</b></div>`).join('');
@@ -87,7 +87,31 @@ function saveInst(){put('settings',{key:'instansi',value:$('sinst').value.trim()
 function addMem(){const n=$('nmem').value.trim();if(!n)return;if(S.members.some(m=>m.name.toLowerCase()===n.toLowerCase()))return toast('Nama sudah terdaftar.',1);put('members',{name:n,group:$('mgrp').value});$('nmem').value=''}
 function addSimple(s,i){const n=$(i).value.trim();if(!n)return;if(S[s].some(x=>x.name===n))return toast('Sudah ada.',1);put(s,{name:n});$(i).value=''}
 function backup(){dl('Backup_DailyWorker_'+today()+'.json',JSON.stringify(S,null,1),'application/json')}
+// ---- Tema, logo, grafik ----
+const LEAF='<svg viewBox="0 0 64 64"><path fill="#fff" d="M47 14C27 14 15 27 16.5 44c.3 3 1.5 5 3 6.5 3.5 1.5 7 1.5 10 .8C43 48.5 50 34 47 14Z"/></svg>';
+function theme(t){document.documentElement.dataset.theme=t;LS.dw_theme=t;$('theme').textContent=t==='dark'?'☀ Mode terang':'☾ Mode gelap';if(LS.dw_user)render()}
+function toggleTheme(){theme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
+function brand(){const g=k=>(S.settings.find(x=>x.key===k)||{}).value;let n=g('instansi'),l=g('logo');
+  if(S.settings.length){try{LS.dw_brand=JSON.stringify({n,l})}catch(e){}}else{try{({n,l}=JSON.parse(LS.dw_brand||'{}'))}catch(e){}}
+  n=n||'Daily Worker';document.title=n+' | Daily Worker';$('bname').textContent=n;$('ltitle').textContent=n;
+  document.querySelectorAll('.logo').forEach(e=>{if(l)e.innerHTML='<img alt="Logo" src="'+esc(l)+'">';else if(!e.querySelector('svg'))e.innerHTML=LEAF})}
+function upLogo(i){const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,96/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/png');if(u.length>45000)u=c.toDataURL('image/jpeg',.8);if(u.length>45000)return toast('Logo terlalu kompleks. Pakai gambar yang lebih sederhana.',1);put('settings',{key:'logo',value:u});toast('Logo disimpan.')};im.src=URL.createObjectURL(f);i.value=''}
+function rmLogo(){put('settings',{key:'logo',value:''});toast('Logo dihapus.')}
+function chart(id,labels,series,lg){const c=$(id),w=c.getBoundingClientRect().width||300,h=220,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;c.style.height=h+'px';
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);const cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue('--mut'),ln=cs.getPropertyValue('--line');
+  const tot=labels.map((_,i)=>series.reduce((s,a)=>s+a.v[i],0)),mx=Math.max(4,...tot),p={l:30,r:8,t:10,b:26},ch=h-p.t-p.b,st=(w-p.l-p.r)/Math.max(labels.length,1),bw=Math.min(36,st*.62);
+  x.font='11px "Plus Jakarta Sans",sans-serif';x.strokeStyle=ln;x.fillStyle=mut;x.textAlign='right';
+  for(let k=0;k<=4;k++){const y=p.t+ch-ch*k/4;x.beginPath();x.moveTo(p.l,y);x.lineTo(w-p.r,y);x.stroke();x.fillText(Math.round(mx*k/4),p.l-6,y+4)}
+  x.textAlign='center';labels.forEach((l,i)=>{const cx=p.l+st*(i+.5);let y=p.t+ch;series.forEach(a=>{const bh=a.v[i]/mx*ch;if(!bh)return;x.fillStyle=a.c;x.beginPath();x.roundRect(cx-bw/2,y-bh,bw,bh,4);x.fill();y-=bh});x.fillStyle=mut;x.fillText(l,cx,h-8)});
+  if(!tot.some(Boolean))x.fillText('Belum ada data untuk ditampilkan',w/2,h/2);
+  $(lg).innerHTML=series.map(a=>`<span><i style="background:${a.c}"></i>${a.n}</span>`).join('')}
+const _d=rDash,_a=rAtt;
+rDash=function(){_d();const dd=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return ymd(t)}),n=s=>dd.map(k=>S.tasks.filter(t=>t.date===k&&t.status===s).length);
+  chart('cTask',dd.map(k=>k.slice(8)+'/'+k.slice(5,7)),[{n:'Selesai',c:'#10b981',v:n('Selesai')},{n:'Dalam proses',c:'#f59e0b',v:n('Dalam proses')},{n:'Belum dikerjakan',c:'#f43f5e',v:n('Belum dikerjakan')}],'lgT')};
+rAtt=function(){_a();const m=$('amonth').value||today().slice(0,7),ds=[...new Set(S.attendance.filter(a=>a.date.startsWith(m)).map(a=>a.date))].sort(),n=s=>ds.map(k=>S.attendance.filter(a=>a.date===k&&a.status===s).length);
+  chart('cAtt',ds.map(k=>k.slice(8)),[{n:'Hadir',c:'#10b981',v:n('Hadir')},{n:'Izin',c:'#3b82f6',v:n('Izin')},{n:'Sakit',c:'#f59e0b',v:n('Sakit')},{n:'Tidak hadir',c:'#f43f5e',v:n('Tidak hadir')}],'lgA')};
+addEventListener('resize',()=>{if(LS.dw_user&&(page==='dashboard'||page==='attendance'))render()});
 // ---- Start ----
 ['tdate','adate','sdate'].forEach(i=>$(i).value=today());$('fdate').value='';$('amonth').value=today().slice(0,7);$('rfrom').value=today().slice(0,8)+'01';$('rto').value=today();
-go('dashboard');
+brand();theme(LS.dw_theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));go('dashboard');
 (async()=>{if(LS.dw_code&&await load()){S.members.some(m=>m.name===LS.dw_user)?enter():(delete LS.dw_user,showName())}else $('login').classList.remove('hidden')})();
