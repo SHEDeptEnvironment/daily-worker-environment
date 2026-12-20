@@ -29,7 +29,7 @@ async function doCode(){LS.dw_code=$('lcode').value.trim();$('lerr').textContent
 function showName(){$('step1').classList.add('hidden');$('step2').classList.remove('hidden');$('lname').innerHTML=S.members.map(m=>`<option>${esc(m.name)}</option>`).join('')}
 function doName(){LS.dw_user=$('lname').value;enter()}
 function logout(){delete LS.dw_user;$('login').classList.remove('hidden');showName()}
-function enter(){loadNews();$('login').classList.add('hidden');const u=LS.dw_user;$('uname').textContent=u;$('udot').textContent=u.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();render()}
+function enter(){loadNews();$('login').classList.add('hidden');const u=LS.dw_user;$('uname').textContent=u;$('udot').textContent=u.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();$('tname').textContent=u;$('tdot').textContent=$('udot').textContent;render()}
 const me=()=>LS.dw_user||'';const stamp=()=>({by:me(),at:new Date().toISOString()});
 // ---- Helpers ----
 const TC={Selesai:'ok','Dalam proses':'wip',Hadir:'ok',Izin:'inf',Sakit:'wip','Tidak hadir':'bad'};
@@ -45,8 +45,8 @@ function render(){if(!LS.dw_user)return;
   ({dashboard:rDash,input:rTasks,schedule:rSched,attendance:rAtt,reports:rRep,settings:rSet})[page]()}
 function rDash(){const d=today(),ts=S.tasks.filter(t=>t.date===d),done=ts.filter(t=>t.status==='Selesai').length,at=S.attendance.filter(a=>a.date===d),p=ts.length?Math.round(done/ts.length*100):0;
   $('hd').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});$('hg').textContent='Halo, '+me().split(' ')[0]+'.';
-  $('ring').innerHTML=`<div class="ring"><svg width="112" height="112"><circle cx="56" cy="56" r="48" fill="none" stroke="#ffffff40" stroke-width="10"/><circle cx="56" cy="56" r="48" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${301.6*p/100} 301.6"/></svg><b>${p}%</b></div>`;
-  $('stats').innerHTML=[['Total anggota',S.members.length,'#12844a'],['Tugas hari ini',ts.length,'#1c4fa3'],['Tugas selesai',done,'#13683a'],['Hadir hari ini',at.filter(a=>a.status==='Hadir').length,'#b45f06']].map(s=>`<div class="stat" style="--c:${s[2]}"><strong>${s[1]}</strong><span>${s[0]}</span></div>`).join('');
+  $('ring').innerHTML=`<div class="ring"><svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="48" fill="none" stroke="#ffffff40" stroke-width="10"/><circle cx="56" cy="56" r="48" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${301.6*p/100} 301.6"/></svg><b>${p}%</b></div>`;
+  $('stats').innerHTML=[['Total anggota',S.members.length,'#12844a'],['Tugas hari ini',ts.length,'#1c4fa3'],['Tugas selesai',done,'#13683a'],['Hadir hari ini',at.filter(a=>a.status==='Hadir').length,'#b45f06']].map((s,i)=>`<div class="stat"><i class="ic">${['👥','📋','✓','◷'][i]}</i><strong>${s[1]}</strong><span>${s[0]}</span></div>`).join('');
   $('dt').innerHTML=ts.map(t=>`<div class="item"><div><b>${esc(t.desc)}</b><small>${esc(t.pic)} · ${esc(t.time)}</small></div>${tag(t.status)}</div>`).join('')||'<div class="empty">Belum ada pekerjaan hari ini. Tambahkan di menu Input pekerjaan.</div>';
   $('da').innerHTML=['Hadir','Izin','Sakit','Tidak hadir'].map(s=>`<div class="item">${tag(s)}<b>${at.filter(a=>a.status===s).length}</b></div>`).join('');
   const f=[...S.tasks.map(t=>({at:t.at,by:t.by,tx:`${t.pic}: ${t.desc}`})),...S.attendance.map(a=>({at:a.at,by:a.by,tx:`Kehadiran ${a.member}: ${a.status}`}))].filter(x=>x.at).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,6);
@@ -93,7 +93,7 @@ function theme(t){document.documentElement.dataset.theme=t;LS.dw_theme=t;$('them
 function toggleTheme(){theme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
 function brand(){const g=k=>(S.settings.find(x=>x.key===k)||{}).value;let n=g('instansi'),l=g('logo');
   if(S.settings.length){try{LS.dw_brand=JSON.stringify({n,l})}catch(e){}}else{try{({n,l}=JSON.parse(LS.dw_brand||'{}'))}catch(e){}}
-  n=n||'Daily Worker';document.title=n+' | Daily Worker';$('bname').textContent=n;$('ltitle').textContent=n;
+  n=n||'Daily Worker';document.title=n+' | Daily Worker';$('bname').textContent=n;$('eyebrow').textContent=n;$('ltitle').textContent=n;
   {const fv=document.querySelector('link[rel=icon]');if(fv&&l)fv.href=l}document.querySelectorAll('.logo').forEach(e=>{if(l)e.innerHTML='<img alt="Logo" src="'+esc(l)+'">';else if(!e.querySelector('svg'))e.innerHTML=LEAF})}
 function upLogo(i){const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,96/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/png');if(u.length>45000)u=c.toDataURL('image/jpeg',.8);if(u.length>45000)return toast('Logo terlalu kompleks. Pakai gambar yang lebih sederhana.',1);put('settings',{key:'logo',value:u});toast('Logo disimpan.')};im.src=URL.createObjectURL(f);i.value=''}
 function rmLogo(){put('settings',{key:'logo',value:''});toast('Logo dihapus.')}
@@ -107,9 +107,9 @@ function chart(id,labels,series,lg){const c=$(id),w=c.getBoundingClientRect().wi
   $(lg).innerHTML=series.map(a=>`<span><i style="background:${a.c}"></i>${a.n}</span>`).join('')}
 const _d=rDash,_a=rAtt;
 rDash=function(){_d();ticker();const dd=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return ymd(t)}),n=s=>dd.map(k=>S.tasks.filter(t=>t.date===k&&t.status===s).length);
-  chart('cTask',dd.map(k=>k.slice(8)+'/'+k.slice(5,7)),[{n:'Selesai',c:'#10b981',v:n('Selesai')},{n:'Dalam proses',c:'#f59e0b',v:n('Dalam proses')},{n:'Belum dikerjakan',c:'#f43f5e',v:n('Belum dikerjakan')}],'lgT')};
+  chart('cTask',dd.map(k=>k.slice(8)+'/'+k.slice(5,7)),[{n:'Selesai',c:'#15803d',v:n('Selesai')},{n:'Dalam proses',c:'#4ade80',v:n('Dalam proses')},{n:'Belum dikerjakan',c:'#b6c9bd',v:n('Belum dikerjakan')}],'lgT')};
 rAtt=function(){_a();const m=$('amonth').value||today().slice(0,7),ds=[...new Set(S.attendance.filter(a=>a.date.startsWith(m)).map(a=>a.date))].sort(),n=s=>ds.map(k=>S.attendance.filter(a=>a.date===k&&a.status===s).length);
-  chart('cAtt',ds.map(k=>k.slice(8)),[{n:'Hadir',c:'#10b981',v:n('Hadir')},{n:'Izin',c:'#3b82f6',v:n('Izin')},{n:'Sakit',c:'#f59e0b',v:n('Sakit')},{n:'Tidak hadir',c:'#f43f5e',v:n('Tidak hadir')}],'lgA')};
+  chart('cAtt',ds.map(k=>k.slice(8)),[{n:'Hadir',c:'#15803d',v:n('Hadir')},{n:'Izin',c:'#4ade80',v:n('Izin')},{n:'Sakit',c:'#a7f3d0',v:n('Sakit')},{n:'Tidak hadir',c:'#b6c9bd',v:n('Tidak hadir')}],'lgA')};
 addEventListener('resize',()=>{if(LS.dw_user&&(page==='dashboard'||page==='attendance'))render()});
 async function loadNews(){try{S.auto=(await get('news')).news||[];LS.dw_news=JSON.stringify(S.auto)}catch(e){try{S.auto=JSON.parse(LS.dw_news||'[]')}catch(_){S.auto=[]}}if(page==='dashboard')ticker()}
 setInterval(()=>{if(LS.dw_user&&!document.hidden)loadNews()},18e5);
@@ -118,6 +118,13 @@ function ticker(){const L=[...(S.news||[]).map(n=>({t:n.title,u:n.url,m:1})),...
   $('tk').innerHTML=L.length?`<div class="trk" style="animation-duration:${Math.max(40,L.length*8)}s">${h}${h}</div>`:'<span class="muted">Berita belum tersedia. Pastikan Apps Script sudah diperbarui, atau tambahkan info manual di Pengaturan.</span>'}
 function addNews(){const t=$('ntit').value.trim();if(!t)return toast('Isi judul info.',1);let u=$('nurl').value.trim();if(u&&!/^https?:\/\//.test(u))u='https://'+u;put('news',{id:Date.now().toString(36),title:t,url:u,...stamp()});$('ntit').value=$('nurl').value='';toast('Info ditambahkan ke teks berjalan.')}
 const _s=rSet;rSet=function(){_s();$('nl').innerHTML=(S.news||[]).map(n=>`<div class="item"><div><b>${esc(n.title)}</b><small>${esc(n.url||'Tanpa link')} · oleh ${esc(n.by)}</small></div><button class="btn red sm" onclick="del('news','id','${n.id}')">Hapus</button></div>`).join('')||'<div class="empty">Belum ada info manual.</div>'};
+let ci=0,ct;
+function slides(){return[...(S.news||[]).map(n=>({c:'Info tim',t:n.title,u:n.url,s:n.by?'Tim '+n.by:'',d:n.at})),...(S.auto||[]).map(n=>{const m=String(n.t).match(/^(.*) - ([^-]+)$/);return{c:n.c||'Lingkungan',t:m?m[1]:n.t,u:n.u,s:n.s||(m?m[2]:''),d:n.d}})].slice(0,14)}
+ticker=function(){const L=slides(),el=$('nh');clearTimeout(ct);if(!L.length){el.innerHTML='<div class="nin"><span class="chip">Berita lingkungan</span><h2>Berita belum tersedia</h2><p>Perbarui Apps Script (lihat README) atau tambahkan info manual di Pengaturan.</p></div>';return}
+  ci=(ci+L.length)%L.length;const n=L[ci],dt=n.d?new Date(n.d).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'';
+  el.innerHTML=`<div class="nin"><span class="chip">${esc(n.c)}</span><h2>${n.u?`<a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a>`:esc(n.t)}</h2><p>${n.s?'Sumber: '+esc(n.s):''}${n.s&&dt?' · ':''}${dt}</p><div class="nfoot"><div class="dots">${L.map((_,i)=>`<button class="${i===ci?'on':''}" onclick="nslide(${i})" aria-label="Berita ${i+1}"></button>`).join('')}</div><span class="nd">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><button class="ar" onclick="nslide(ci-1)" aria-label="Sebelumnya">‹</button><button class="ar" onclick="nslide(ci+1)" aria-label="Berikutnya">›</button></div></div><i class="prog" style="animation-duration:9s"></i>`;
+  ct=setTimeout(()=>{if(!document.hidden&&!el.matches(':hover'))ci++;if(page==='dashboard')ticker()},9000)};
+function nslide(i){ci=i;ticker()}
 // ---- Start ----
 ['tdate','adate','sdate'].forEach(i=>$(i).value=today());$('fdate').value='';$('amonth').value=today().slice(0,7);$('rfrom').value=today().slice(0,8)+'01';$('rto').value=today();
 brand();theme(LS.dw_theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));go('dashboard');
