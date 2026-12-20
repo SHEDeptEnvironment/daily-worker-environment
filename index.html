@@ -1,57 +1,1144 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily Worker | Office Work Management</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312844a'/%3E%3Cpath fill='white' d='M47 14C27 14 15 27 16.500 44c.3 3 1.500 5 3 6.500 3.500 1.500 7 1.500 10 .8C43 48.500 50 34 47 14Z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4"></head><body>
-<div id="login" class="overlay"><div class="modal">
- <div class="logo"><svg viewBox="0 0 64 64"><path fill="#fff" d="M47 14C27 14 15 27 16.500 44c.3 3 1.500 5 3 6.500 3.500 1.500 7 1.500 10 .8C43 48.500 50 34 47 14Z"/></svg></div>
- <h2 id="ltitle">Daily Worker</h2>
- <div id="step1"><p class="muted">Masukkan kode akses tim untuk membuka data bersama.</p><div class="field"><label>Kode akses</label><input id="lcode" type="password" autocomplete="off"></div><button class="btn wide" onclick="doCode()">Lanjut</button></div>
- <div id="step2" class="hidden"><p class="muted">Pilih nama Anda. Setiap perubahan akan tercatat atas nama ini.</p><div class="field"><label>Nama petugas</label><select id="lname"></select></div><button class="btn wide" onclick="doName()">Masuk aplikasi</button></div>
- <p id="lerr" class="err"></p></div></div>
-<div id="toasts"></div>
-<div class="app"><aside class="side"><div class="brand"><div class="logo"><svg viewBox="0 0 64 64"><path fill="#fff" d="M47 14C27 14 15 27 16.500 44c.3 3 1.500 5 3 6.500 3.500 1.500 7 1.500 10 .8C43 48.500 50 34 47 14Z"/></svg></div><div><b id="bname">Daily Worker</b><small>Manajemen pekerjaan harian</small></div></div>
- <nav id="nav"></nav><div class="sidefoot"><div class="me"><span class="dot" id="udot">DW</span><div><b id="uname">-</b><small>Petugas aktif</small></div></div><button class="link" onclick="logout()">Ganti pengguna</button></div></aside>
-<main><header class="top"><div class="tl"><div class="logo"></div><div><small id="eyebrow">Daily Worker</small><h1 id="title">Dashboard</h1></div></div><div class="topr"><span class="pill" id="today"></span><button class="pill" id="theme" onclick="toggleTheme()"></button><button class="pill" id="sync" onclick="load()" title="Klik untuk muat ulang"><i></i><span>Menghubungkan…</span></button><div class="pill upill"><span class="dot" id="tdot">DW</span><b id="tname">-</b></div></div></header>
+<meta name="description" content="Aplikasi manajemen pekerjaan harian, jadwal, kehadiran, dan laporan tim Office Work Management.">
+<meta property="og:title" content="Daily Worker | Office Work Management">
+<meta property="og:description" content="Aplikasi manajemen pekerjaan harian, jadwal, kehadiran, dan laporan tim Office Work Management.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f7a40'/%3E%3Cpath fill='white' d='M47 14C27 14 15 27 16.5 44c.3 3 1.5 5 3 6.5 3.5 1.5 7 1.5 10 .8C43 48.5 50 34 47 14Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-<section class="page" id="p-dashboard"><div class="nhero" id="nh"></div><div class="hidden"><p id="hd"></p><h2 id="hg"></h2><div id="ring"></div></div>
- <div class="stats" id="stats"></div>
- <div class="card"><h3>Pekerjaan 7 hari terakhir</h3><canvas id="cTask"></canvas><div class="lg" id="lgT"></div></div>
- <div class="cols"><div class="card"><h3>Pekerjaan hari ini</h3><div id="dt"></div></div><div><div class="card"><h3>Kehadiran hari ini</h3><div id="da"></div></div><div class="card"><h3>Aktivitas terbaru tim</h3><div id="feed"></div></div></div></div></section>
+<!-- LOGIN MODAL -->
+<div id="login" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ltitle">
+  <div class="modal login-modal">
+    <div class="login-brand">
+      <div class="logo lg-md">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Logo Daily Worker">
+          <defs><linearGradient id="ecoLogin" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#4ADE80"/><stop offset="1" stop-color="#047857"/></linearGradient></defs>
+          <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#ecoLogin)"/>
+          <path d="M47 14C27 14 15 27 16.5 44c.3 3 1.5 5 3 6.5 3.5 1.5 7 1.5 10 .8C43 48.5 50 34 47 14Z" fill="#fff"/>
+          <path d="M20 49c5-9 12-18 22-27" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M28 40.5l-.5-8M34 33.5l5.5-.5M25.5 44.5l-6-1" fill="none" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h2 id="ltitle">Daily Worker</h2>
+        <p class="muted small-text">Office Work Management</p>
+      </div>
+    </div>
 
-<section class="page" id="p-input"><div class="card"><h3 id="tft">Tambah pekerjaan</h3><form id="tf"><input type="hidden" id="tid"><div class="grid">
- <div class="field"><label>Tanggal</label><input id="tdate" type="date" required></div><div class="field"><label>PIC</label><select id="tpic" required></select></div>
- <div class="field"><label>Kelompok</label><select id="tgroup"></select></div><div class="field"><label>Jenis tugas</label><select id="ttype"></select></div>
- <div class="field"><label>Waktu</label><select id="ttime"><option>08.00 - 12.00</option><option>13.00 - 16.00</option><option>Sepanjang hari</option></select></div>
- <div class="field"><label>Status</label><select id="tstatus"><option>Belum dikerjakan</option><option>Dalam proses</option><option>Selesai</option></select></div>
- <div class="field full"><label>Deskripsi pekerjaan</label><textarea id="tdesc" required placeholder="Tuliskan pekerjaan dengan jelas"></textarea></div>
- <div class="field full"><label>Hasil / catatan</label><input id="tresult" placeholder="Output atau catatan penyelesaian"></div></div>
- <div class="actions"><button class="btn">Simpan pekerjaan</button><button type="button" class="btn ghost" onclick="resetTask()">Kosongkan form</button></div></form></div>
- <div class="bar"><input type="date" id="fdate" onchange="render()"><select id="fpic" onchange="render()"></select><select id="fstat" onchange="render()"><option value="">Semua status</option><option>Belum dikerjakan</option><option>Dalam proses</option><option>Selesai</option></select><button class="btn ghost sm" onclick="$('fdate').value='';render()">Semua tanggal</button></div>
- <div class="tw"><table><thead><tr><th>Tanggal</th><th>PIC</th><th>Pekerjaan</th><th>Waktu</th><th>Status</th><th>Diinput oleh</th><th></th></tr></thead><tbody id="ttb"></tbody></table></div></section>
+    <div id="step1">
+      <p class="login-desc">Masukkan kode akses tim untuk menyinkronkan data bersama dari Google Spreadsheet.</p>
+      <form id="codeForm">
+        <div class="field">
+          <label for="lcode">Kode akses tim</label>
+          <input id="lcode" type="password" autocomplete="off" placeholder="Masukkan kode akses">
+        </div>
+        <button class="btn primary wide" type="submit" id="btnCode">Lanjut ke pemilihan nama</button>
+      </form>
+      <div class="login-divider"><span>atau</span></div>
+      <button class="btn ghost wide" type="button" id="btnLocalMode">Buka mode lokal (penyimpanan browser)</button>
+    </div>
 
-<section class="page" id="p-schedule"><div class="bar"><input type="date" id="sdate" onchange="render()"></div><div class="card"><h3>Jadwal harian</h3><div id="sd"></div></div><div class="card"><h3>Jadwal mingguan</h3><div class="week" id="sw"></div></div></section>
+    <div id="step2" class="hidden">
+      <p class="login-desc">Pilih nama petugas aktif. Setiap perubahan data akan tercatat atas nama ini.</p>
+      <form id="nameForm">
+        <div class="field">
+          <label for="lname">Nama petugas</label>
+          <select id="lname"></select>
+        </div>
+        <button class="btn primary wide" type="submit">Masuk aplikasi</button>
+        <button class="btn ghost wide" type="button" id="btnBackCode">Kembali ke kode akses</button>
+      </form>
+    </div>
 
-<section class="page" id="p-attendance"><div class="card"><h3>Input kehadiran</h3><div class="grid">
- <div class="field"><label>Tanggal</label><input type="date" id="adate"></div><div class="field"><label>Anggota</label><select id="amem"></select></div>
- <div class="field"><label>Status</label><select id="astat"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Tidak hadir</option></select></div>
- <div class="field"><label>Keterangan (wajib bila tidak hadir)</label><input id="anote"></div></div>
- <div class="actions"><button class="btn" onclick="saveAtt()">Simpan kehadiran</button><button class="btn ghost" onclick="allPresent()">Tandai semua hadir</button></div></div>
- <div class="card"><h3>Grafik kehadiran bulan terpilih</h3><canvas id="cAtt"></canvas><div class="lg" id="lgA"></div></div>
- <div class="bar"><input type="date" id="hdate" onchange="render()"><button class="btn ghost sm" onclick="$('hdate').value='';render()">Semua tanggal</button></div>
- <div class="tw"><table><thead><tr><th>Tanggal</th><th>Anggota</th><th>Status</th><th>Keterangan</th><th>Dicatat oleh</th><th></th></tr></thead><tbody id="atb"></tbody></table></div>
- <div class="bar" style="margin-top:22px"><h3 style="margin:0">Rekap bulanan</h3><input type="month" id="amonth" onchange="render()"></div>
- <div class="tw"><table><thead><tr><th>Anggota</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Tidak hadir</th><th>Total</th></tr></thead><tbody id="rtb"></tbody></table></div></section>
+    <p id="lerr" class="err" role="alert"></p>
+  </div>
+</div>
 
-<section class="page" id="p-reports"><div class="bar"><label>Dari <input type="date" id="rfrom" onchange="render()"></label><label>Sampai <input type="date" id="rto" onchange="render()"></label><select id="rmem" onchange="render()"></select><span class="grow"></span><button class="btn ghost" onclick="csv()">Ekspor CSV</button><button class="btn" onclick="print()">Cetak laporan</button></div>
- <div class="stats" id="rstats"></div><div class="tw"><table><thead><tr><th>No</th><th>Tanggal</th><th>PIC</th><th>Kelompok</th><th>Jenis</th><th>Pekerjaan</th><th>Waktu</th><th>Status</th><th>Hasil</th></tr></thead><tbody id="rptb"></tbody></table></div></section>
+<!-- EDIT ATTENDANCE MODAL -->
+<div id="attEditModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="attEditTitle">
+  <div class="modal wide-modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="attEditTitle">Edit kehadiran</h2>
+        <p class="muted small-text">Ubah tanggal, anggota, status, atau keterangan catatan kehadiran ini.</p>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseAttEdit" aria-label="Tutup dialog">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="attEditForm">
+      <input type="hidden" id="editAttId">
+      <div class="form-grid">
+        <div class="field">
+          <label for="editAttDate">Tanggal Activity / Mulai</label>
+          <input type="date" id="editAttDate" required>
+        </div>
+        <div class="field">
+          <label for="editAttEndDate">Tanggal Selesai <span class="muted">(opsional, rentang)</span></label>
+          <input type="date" id="editAttEndDate">
+        </div>
+        <div class="field">
+          <label for="editAttMember">Anggota</label>
+          <select id="editAttMember" required></select>
+        </div>
+        <div class="field">
+          <label for="editAttStatus">Status kehadiran</label>
+          <select id="editAttStatus">
+            <option>Hadir</option>
+            <option>Izin</option>
+            <option>Sakit</option>
+            <option>Tidak hadir</option>
+          </select>
+        </div>
+        <div class="field full hidden" id="editAttRangeWrap">
+          <div class="range-preview" id="editAttRangePreview"></div>
+        </div>
+        <div class="field full hidden" id="editAttErrWrap">
+          <div class="range-err" id="editAttRangeErr" role="alert"></div>
+        </div>
+        <div class="field full">
+          <label for="editAttNote">Keterangan / alasan <span class="req hidden" id="editNoteReq">*wajib diisi</span></label>
+          <textarea id="editAttNote" placeholder="Tuliskan alasan secara singkat..."></textarea>
+        </div>
+        <div class="field full">
+          <div class="modal-audit-note" id="editAttAuditNote"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="btnCancelAttEdit">Batal</button>
+        <button type="submit" class="btn primary">Simpan perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-<section class="page" id="p-settings"><div class="card"><h3>Identitas perusahaan dan logo</h3><div class="row"><input id="sinst" placeholder="Nama instansi"><button class="btn" onclick="saveInst()">Simpan</button></div><div class="row"><div class="logo lgbox" id="lprev"></div><label class="btn" for="lfile">Unggah logo perusahaan</label><input type="file" id="lfile" accept="image/*" class="hidden" onchange="upLogo(this)"><button class="btn red sm" onclick="rmLogo()">Hapus logo</button></div><p class="muted" style="margin:0">Gunakan gambar persegi (PNG/JPG, disarankan 256 px). Nama dan logo tampil di sidebar, halaman login, dan tab browser untuk semua pengguna.</p></div>
- <div class="card"><h3>Info dan berita manual</h3><p class="muted" style="margin-top:0">Info yang Anda tambahkan tampil lebih dulu di teks berjalan dashboard, di depan berita otomatis.</p><div class="row"><input id="ntit" placeholder="Judul info, mis. Jadwal audit PROPER 2026"><input id="nurl" placeholder="Link (opsional)"><button class="btn" onclick="addNews()">Tambah</button></div><div id="nl"></div></div>
- <div class="cols"><div class="card"><h3>Anggota tim</h3><div class="row"><input id="nmem" placeholder="Nama lengkap"><select id="mgrp"></select><button class="btn" onclick="addMem()">Tambah</button></div><div id="ml"></div></div>
- <div><div class="card"><h3>Kelompok</h3><div class="row"><input id="ngrp" placeholder="Contoh: Tim Administrasi"><button class="btn" onclick="addSimple('groups','ngrp')">Tambah</button></div><div id="gl"></div></div>
- <div class="card"><h3>Jenis tugas</h3><div class="row"><input id="ntyp" placeholder="Contoh: Inspeksi"><button class="btn" onclick="addSimple('types','ntyp')">Tambah</button></div><div id="yl"></div></div></div></div>
- <div class="card"><h3>Cadangan data</h3><p class="muted">Data tersimpan di Google Spreadsheet dan punya riwayat versi bawaan. Anda juga bisa mengunduh salinan JSON.</p><button class="btn ghost" onclick="backup()">Unduh cadangan (.json)</button></div></section>
-</main></div>
-<script src="config.js?v=4"></script><script src="app.js?v=4"></script></body></html>
+<!-- CUSTOM CONFIRM MODAL -->
+<div id="confirmModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal confirm-modal">
+    <h2 id="confirmTitle">Konfirmasi tindakan</h2>
+    <p id="confirmMessage" class="muted"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="btnConfirmCancel">Batal</button>
+      <button type="button" class="btn danger" id="btnConfirmOk">Ya, lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE-OVER OPERATIONAL DRAWER -->
+<div id="opsDrawer" class="drawer-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="opsDrawerTitle">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <div>
+        <span class="eyebrow">Ringkasan cepat</span>
+        <h2 id="opsDrawerTitle">Panel Operasional</h2>
+      </div>
+      <button type="button" class="icon-btn" id="btnCloseDrawer" aria-label="Tutup panel operasional">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <div class="drawer-label">Status hari ini</div>
+        <div id="drawerStats" class="drawer-stats"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">Navigasi modul</div>
+        <div id="drawerNav" class="drawer-nav"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">Pintasan keyboard</div>
+        <ul class="drawer-shortcuts">
+          <li><span>Buka / tutup panel ini</span><kbd>Ctrl</kbd> + <kbd>/</kbd></li>
+          <li><span>Tutup dialog atau drawer</span><kbd>Esc</kbd></li>
+          <li><span>Pindah fokus kontrol</span><kbd>Tab</kbd></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="drawer-foot">
+      <button type="button" class="btn primary wide" id="btnDrawerNewTask">Tambah tugas baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+<!-- APP SHELL -->
+<div class="app">
+  <div class="env-bg" aria-hidden="true">
+    <svg class="env-motif env-tr" viewBox="0 0 360 360" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M298 44C186 44 120 112 128 214c2 20 10 34 22 44 24 10 48 10 70 4 92-18 140-114 78-218Z"/>
+      <path d="M144 252c36-62 84-116 146-170"/>
+      <path d="M196 196l-4-54M236 150l42-6M178 226l-40-8"/>
+      <circle cx="290" cy="86" r="142" stroke-dasharray="4 10" opacity="0.45"/>
+      <path d="M62 292c34-18 68-18 102 0s68 18 102 0 58-16 86-2" opacity="0.55"/>
+    </svg>
+    <svg class="env-motif env-bl" viewBox="0 0 320 320" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="136" cy="186" r="112"/>
+      <ellipse cx="136" cy="186" rx="52" ry="112"/>
+      <path d="M24 186h224M44 128h184M44 244h184"/>
+      <path d="M236 86c-38 2-62 26-60 60 2 10 6 16 12 20 10 4 22 4 30 1 36-8 54-46 18-81Z"/>
+      <path d="M186 162c14-24 32-44 54-64"/>
+    </svg>
+    <svg class="env-motif env-mr" viewBox="0 0 260 180" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+      <path d="M18 66c44-24 88-24 132 0s72 24 96 6"/>
+      <path d="M18 104c44-24 88-24 132 0s72 24 96 6" opacity="0.7"/>
+      <path d="M36 142c40-20 80-20 120 0s64 20 84 4" opacity="0.45"/>
+      <circle cx="192" cy="34" r="16" opacity="0.6"/>
+      <path d="M192 8v8M192 52v8M166 34h8M210 34h8" opacity="0.45"/>
+    </svg>
+  </div>
+  <div id="weatherAtmosphere" class="weather-atmosphere no-print" aria-hidden="true">
+    <div class="wa-tint"></div>
+    <div class="wa-flash"></div>
+    <canvas id="weatherCanvas"></canvas>
+  </div>
+  <aside class="side" aria-label="Navigasi utama">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" role="img" aria-label="Logo Daily Worker">
+          <defs><linearGradient id="ecoSide" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#4ADE80"/><stop offset="1" stop-color="#047857"/></linearGradient></defs>
+          <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#ecoSide)"/>
+          <path d="M47 14C27 14 15 27 16.5 44c.3 3 1.5 5 3 6.5 3.5 1.5 7 1.5 10 .8C43 48.5 50 34 47 14Z" fill="#fff"/>
+          <path d="M20 49c5-9 12-18 22-27" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M28 40.5l-.5-8M34 33.5l5.5-.5M25.5 44.5l-6-1" fill="none" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b id="bname">Daily Worker</b>
+        <small>DAILY WORKER ENVIRONMENT TIM</small>
+      </div>
+    </div>
+
+    <div class="nav-group-label">Menu utama</div>
+    <nav id="navMain" class="nav-list">
+      <div class="nav-slider" id="navSlider" aria-hidden="true"></div>
+      <button type="button" data-p="dashboard" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button>
+      <button type="button" data-p="input"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Input Pekerjaan</span></button>
+      <button type="button" data-p="schedule"><svg viewBox="0 0 24 24"><path d="M3 6h18v15H3zM3 10h18M8 3v4M16 3v4"/></svg><span>Jadwal</span></button>
+      <button type="button" data-p="attendance"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg><span>Kehadiran</span></button>
+      <button type="button" data-p="reports"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span>Laporan</span></button>
+      <button type="button" data-p="weather"><svg viewBox="0 0 24 24"><path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M18 12h2M17 7l1.4-1.4"/><path d="M8.5 11a3.5 3.5 0 0 1 6.7-1.4"/><path d="M7.5 19h9.5a3.5 3.5 0 0 0 .5-6.96A4.5 4.5 0 0 0 8.8 11 3.5 3.5 0 0 0 7.5 19z"/></svg><span>Cuaca</span></button>
+      <button type="button" data-p="settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Pengaturan</span></button>
+    </nav>
+
+    <div class="sidefoot">
+      <div class="me">
+        <span class="avatar" id="udot">DW</span>
+        <div class="me-meta">
+          <b id="uname">-</b>
+          <small id="modeLabel">Petugas aktif</small>
+        </div>
+      </div>
+      <button type="button" class="side-action" id="btnLogout">Ganti pengguna</button>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="top">
+      <div class="top-left">
+        <div class="top-meta">
+          <span id="eyebrow" class="eyebrow">Office Work Management</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span id="today" class="today-text"></span>
+        </div>
+        <h1 id="title">Dashboard</h1>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="ctrl-btn" id="sync" title="Klik untuk menyinkronkan ulang">
+          <i class="sync-dot" aria-hidden="true"></i>
+          <span id="syncText">Menghubungkan…</span>
+        </button>
+        <button type="button" class="ctrl-btn icon-only" id="themeBtn" aria-label="Ganti tema terang/gelap" title="Ganti tema">
+          <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button type="button" class="ctrl-btn icon-only no-print" id="btnOpenDrawer" aria-label="Buka ringkasan operasional" title="Ringkasan cepat (Ctrl + /)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg>
+        </button>
+        <button type="button" class="btn primary sm no-print" id="btnQuickAdd">
+          <svg viewBox="0 0 24 24" class="btn-ico"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Tugas baru</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="notice quota-notice hidden no-print" id="gmpQuotaBanner" role="status">
+      <span>
+        API demo harian Google Maps Platform telah mencapai batas kuota. Sebagian fitur lokasi atau cuaca mungkin sementara dibatasi.
+        <a href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors" target="_blank" rel="noopener noreferrer">Pelajari selengkapnya →</a>
+      </span>
+      <button type="button" class="icon-btn" id="gmpQuotaClose" aria-label="Tutup pemberitahuan kuota">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="page on" id="p-dashboard">
+      <div class="notice warn-notice hidden" id="backupReminder">
+        <span>Backup file belum diperbarui lebih dari 7 hari. Unduh salinan JSON agar data tetap aman.</span>
+        <button type="button" class="btn primary sm" id="btnReminderBackup">Unduh backup</button>
+      </div>
+      <button type="button" class="dash-wx-mini hidden no-print" id="dashWeatherMini" aria-label="Buka Prakiraan & Kondisi Cuaca"></button>
+
+      <div class="eco-hero" id="ecoBanner" role="region" aria-roledescription="carousel" aria-label="Update berita lingkungan dan operasional tim" tabindex="0">
+        <div class="eco-bg-stack" aria-hidden="true">
+          <div class="eco-bg-layer is-active" data-bg-layer="a">
+            <img class="eco-bg-img" alt="" decoding="async" referrerpolicy="no-referrer">
+          </div>
+          <div class="eco-bg-layer" data-bg-layer="b">
+            <img class="eco-bg-img" alt="" decoding="async" referrerpolicy="no-referrer">
+          </div>
+          <div class="eco-scrim"></div>
+          <div class="eco-vignette"></div>
+        </div>
+        <div class="eco-inner">
+          <div class="eco-top">
+            <div class="eco-meta-left">
+              <span class="eco-kicker" id="ecoKicker">Info terkini</span>
+              <span class="meta-sep light" aria-hidden="true">·</span>
+              <span class="eco-date mono" id="ecoDate">Edukasi tim</span>
+              <span class="meta-sep light eco-greet-sep" aria-hidden="true">·</span>
+              <span class="eco-greet" id="heroGreet">Halo</span>
+            </div>
+            <div class="eco-meta-right">
+              <span class="eco-state-text hidden" id="ecoPausedLabel">Dijeda</span>
+              <span class="eco-counter mono" id="ecoCounter">01 / 01</span>
+            </div>
+          </div>
+          <div class="eco-stage" id="ecoStage"></div>
+          <div class="eco-foot">
+            <div class="eco-foot-left">
+              <div class="eco-dots" id="ecoDots" aria-label="Pilih slide berita"></div>
+              <div class="eco-next-peek" id="ecoNextPeek"></div>
+            </div>
+            <div class="eco-nav" role="group" aria-label="Kontrol berita berjalan">
+              <button type="button" class="eco-arrow" id="ecoTogglePlay" aria-label="Jeda berita berjalan" aria-pressed="false" title="Jeda / lanjutkan (Spasi)">
+                <svg id="ecoPlayIcon" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+              </button>
+              <button type="button" class="eco-arrow" id="ecoPrev" aria-label="Berita sebelumnya" title="Sebelumnya (←)">
+                <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="eco-arrow" id="ecoNext" aria-label="Berita berikutnya" title="Berikutnya (→)">
+                <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="eco-prog-track" aria-hidden="true"><div class="eco-prog-bar" id="ecoProgBar"></div></div>
+      </div>
+
+      <div class="analytics-bar" id="dashRangeBar" role="region" aria-label="Filter rentang tanggal analitik">
+        <div class="ab-presets" role="group" aria-label="Preset rentang tanggal">
+          <button type="button" class="ab-btn on" data-range-preset="7">7 hari</button>
+          <button type="button" class="ab-btn" data-range-preset="14">14 hari</button>
+          <button type="button" class="ab-btn" data-range-preset="30">30 hari</button>
+          <button type="button" class="ab-btn" data-range-preset="month">Bulan ini</button>
+        </div>
+        <div class="ab-dates">
+          <label class="inline-field">Dari <input type="date" id="dfrom" aria-label="Tanggal mulai analitik"></label>
+          <label class="inline-field">Sampai <input type="date" id="dto" aria-label="Tanggal selesai analitik"></label>
+        </div>
+        <div class="ab-right">
+          <span class="quiet-meta mono" id="dashRangeMeta">Acuan: activity_date</span>
+          <button type="button" class="btn ghost sm no-print" id="btnDashCsv">Ekspor CSV</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="stats"></div>
+
+      <div class="dash-grid">
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h3 id="trendChartTitle">Tren harian worker & kehadiran</h3>
+              <p class="panel-sub" id="trendChartSub">Berdasarkan tanggal aktivitas aktual (activity_date)</p>
+            </div>
+            <div class="chart-controls">
+              <div class="seg-group" role="group" aria-label="Metrik grafik tren">
+                <span class="seg-slider" aria-hidden="true"></span>
+                <button type="button" class="seg-btn on" data-trend-mode="attendance">Kehadiran</button>
+                <button type="button" class="seg-btn" data-trend-mode="tasks">Tugas</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-legend-bar" id="lgTrend" role="group" aria-label="Filter seri grafik tren"></div>
+          <div class="chart-stage" id="stageTrend">
+            <canvas id="cTask" aria-label="Grafik tren harian worker dan kehadiran"></canvas>
+            <div class="chart-empty hidden" id="emptyTrend">
+              <strong>Belum ada data pada rentang ini</strong>
+              <span>Catat pekerjaan atau absensi dengan tanggal aktivitas dalam periode terpilih.</span>
+            </div>
+            <div class="chart-skeleton hidden" id="skelTrend" aria-hidden="true"></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-meta">
+              <span>Penyelesaian tugas pada periode ini</span>
+              <strong class="mono" id="progressText">0%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+          </div>
+        </div>
+
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Komposisi status absensi</h3>
+              <p class="panel-sub" id="compChartSub">Proporsi status pada rentang terpilih</p>
+            </div>
+          </div>
+          <div id="daComp" class="comp-wrap"></div>
+          <div class="panel-divider"></div>
+          <div class="mini-cta-row">
+            <span class="muted small-text" id="dashAttTotal">0 catatan absensi</span>
+            <button type="button" class="text-link" data-jump="attendance">Kelola kehadiran →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grid lower" data-reveal>
+        <div class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Perbandingan beban & aktivitas</h3>
+              <p class="panel-sub">Urut terbesar ke terkecil berdasarkan tanggal aktivitas</p>
+            </div>
+            <div class="seg-group compact-seg" role="group" aria-label="Kategori perbandingan">
+              <button type="button" class="seg-btn on" data-compare-mode="group">Kelompok</button>
+              <button type="button" class="seg-btn" data-compare-mode="shift">Shift</button>
+            </div>
+          </div>
+          <div class="chart-stage medium" id="stageCompare">
+            <canvas id="cCompare" aria-label="Grafik perbandingan kelompok atau shift"></canvas>
+            <div class="chart-empty hidden" id="emptyCompare">
+              <strong>Belum ada data perbandingan</strong>
+              <span>Tambahkan penugasan harian untuk melihat perbandingan kelompok dan shift.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Kehadiran hari ini</h3>
+              <p class="panel-sub">Ringkasan status absensi tanggal berjalan</p>
+            </div>
+            <span class="quiet-meta mono" id="dashTodayLabel"></span>
+          </div>
+          <div id="da" class="summary-list"></div>
+        </div>
+      </div>
+
+      <div class="dash-grid lower" data-reveal>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Pekerjaan hari ini</h3>
+              <p class="panel-sub" id="todayTaskMeta">Daftar tugas terjadwal hari ini</p>
+            </div>
+            <button type="button" class="text-link" data-jump="input">Lihat semua →</button>
+          </div>
+          <div id="dt" class="item-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Aktivitas terbaru tim</h3>
+              <p class="panel-sub">Perubahan data pekerjaan dan kehadiran terkini</p>
+            </div>
+          </div>
+          <div id="feed" class="item-list"></div>
+        </div>
+      </div>
+
+      <div class="feature-section" data-reveal>
+        <div class="feature-sec-head">
+          <div>
+            <h3>Modul operasional</h3>
+            <p class="panel-sub">Akses cepat ke seluruh alur kerja utama tim Daily Worker.</p>
+          </div>
+        </div>
+        <div id="featureCards" class="feature-grid"></div>
+      </div>
+    </section>
+
+    <!-- INPUT PEKERJAAN -->
+    <section class="page" id="p-input">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3 id="tft">Tambah pekerjaan</h3>
+            <p class="panel-sub">Catat tugas harian petugas. Kelompok terisi otomatis saat PIC dipilih.</p>
+          </div>
+          <span class="quiet-meta" id="formModeMeta">Mode tambah baru</span>
+        </div>
+        <form id="tf">
+          <input type="hidden" id="tid">
+          <div class="form-grid">
+            <div class="field">
+              <label for="tdate">Tanggal Activity / Mulai</label>
+              <input id="tdate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="tenddate">Tanggal Selesai <span class="muted">(opsional, multi-hari)</span></label>
+              <input id="tenddate" type="date">
+            </div>
+            <div class="field">
+              <label for="tday">Hari / jumlah hari</label>
+              <input id="tday" readonly class="readonly-input">
+            </div>
+            <div class="field">
+              <label for="tpic">PIC / petugas</label>
+              <select id="tpic" required></select>
+            </div>
+            <div class="field full hidden" id="tRangeWrap">
+              <div class="range-preview" id="tRangePreview"></div>
+            </div>
+            <div class="field full hidden" id="tErrWrap">
+              <div class="range-err" id="tRangeErr" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="tgroup">Kelompok</label>
+              <select id="tgroup"></select>
+            </div>
+            <div class="field">
+              <label for="ttype">Jenis tugas</label>
+              <select id="ttype"></select>
+            </div>
+            <div class="field">
+              <label for="ttime">Waktu / shift</label>
+              <select id="ttime">
+                <option>08.00 - 12.00</option>
+                <option>13.00 - 16.00</option>
+                <option>Sepanjang hari</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="tdesc">Deskripsi pekerjaan</label>
+              <textarea id="tdesc" required placeholder="Tuliskan uraian pekerjaan secara jelas..."></textarea>
+            </div>
+            <div class="field">
+              <label for="tstatus">Status pekerjaan</label>
+              <select id="tstatus">
+                <option>Belum dikerjakan</option>
+                <option>Dalam proses</option>
+                <option>Selesai</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tresult">Hasil / catatan penyelesaian</label>
+              <input id="tresult" placeholder="Output atau catatan penyelesaian">
+            </div>
+            <div class="field full hidden" id="tAuditWrap">
+              <div class="modal-audit-note" id="tAuditNote"></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn primary" id="btnSaveTask">Simpan pekerjaan</button>
+            <button type="button" class="btn ghost" id="btnResetTask">Kosongkan form</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-bar">
+        <div>
+          <h3>Daftar pekerjaan</h3>
+          <span class="quiet-meta mono" id="taskCount">0 pekerjaan</span>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="fsearch" placeholder="Cari deskripsi atau PIC..." aria-label="Cari pekerjaan">
+          <label class="inline-field">Dari <input type="date" id="fdateFrom" aria-label="Filter tanggal activity mulai"></label>
+          <label class="inline-field">Sampai <input type="date" id="fdateTo" aria-label="Filter tanggal activity selesai"></label>
+          <select id="fpic" aria-label="Filter PIC"></select>
+          <select id="fstat" aria-label="Filter status">
+            <option value="">Semua status</option>
+            <option>Belum dikerjakan</option>
+            <option>Dalam proses</option>
+            <option>Selesai</option>
+          </select>
+          <button type="button" class="btn ghost sm" id="btnResetTaskFilter">Reset filter</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal Activity</th>
+                <th>PIC</th>
+                <th>Pekerjaan</th>
+                <th>Waktu</th>
+                <th>Status</th>
+                <th>Dibuat/Diubah Sistem</th>
+                <th class="col-actions">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ttb"></tbody>
+          </table>
+        </div>
+        <div class="pagerbar" id="taskPager"></div>
+      </div>
+    </section>
+
+    <!-- JADWAL -->
+    <section class="page" id="p-schedule">
+      <div class="sched-toolbar panel">
+        <div class="sched-tb-top">
+          <div>
+            <h3>Jadwal operasional harian & mingguan</h3>
+            <p class="panel-sub">Tampilan mengacu pada tanggal aktivitas aktual (activity_date), termasuk penanda backdate, rentang, dan bentrok jadwal.</p>
+          </div>
+          <div class="sched-tb-switches">
+            <div class="seg-group" role="group" aria-label="Mode tampilan jadwal">
+              <button type="button" class="seg-btn on" data-sched-view="daily" id="btnSchedViewDaily">Harian</button>
+              <button type="button" class="seg-btn" data-sched-view="weekly" id="btnSchedViewWeekly">Mingguan</button>
+            </div>
+            <div class="seg-group compact-seg" role="group" aria-label="Kepadatan tampilan">
+              <button type="button" class="seg-btn on" data-sched-density="comfortable">Nyaman</button>
+              <button type="button" class="seg-btn" data-sched-density="compact">Ringkas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sched-tb-controls">
+          <div class="sched-nav-group">
+            <button type="button" class="btn ghost sm icon-sq" id="btnSchedPrev" aria-label="Periode sebelumnya" title="Sebelumnya">
+              <svg viewBox="0 0 24 24" class="btn-ico"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="btn ghost sm" id="btnSchedToday">Minggu ini</button>
+            <button type="button" class="btn ghost sm icon-sq" id="btnSchedNext" aria-label="Periode berikutnya" title="Berikutnya">
+              <svg viewBox="0 0 24 24" class="btn-ico"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <input type="date" id="sdate" aria-label="Pilih tanggal jadwal">
+          </div>
+
+          <div class="sched-filter-group">
+            <input type="search" id="ssearch" placeholder="Cari worker atau tugas..." aria-label="Cari di jadwal">
+            <select id="sgroup" aria-label="Filter kelompok jadwal"></select>
+            <select id="sstatus" aria-label="Filter status jadwal">
+              <option value="">Semua status</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Dalam proses">Dalam proses</option>
+              <option value="Belum dikerjakan">Belum dikerjakan</option>
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Tidak hadir">Tidak hadir</option>
+              <option value="__backdate__">Backdate</option>
+              <option value="__conflict__">Konflik / Bentrok</option>
+            </select>
+            <button type="button" class="btn ghost sm" id="btnResetSchedFilter">Reset</button>
+          </div>
+        </div>
+
+        <div class="sched-legend" aria-label="Legenda warna jadwal">
+          <span><i class="sw sw-pagi"></i>Shift Pagi</span>
+          <span><i class="sw sw-siang"></i>Shift Siang</span>
+          <span><i class="sw sw-full"></i>Sepanjang hari</span>
+          <span class="leg-sep" aria-hidden="true">|</span>
+          <span><i class="sw sw-hadir"></i>Hadir</span>
+          <span><i class="sw sw-izin"></i>Izin</span>
+          <span><i class="sw sw-sakit"></i>Sakit</span>
+          <span><i class="sw sw-absen"></i>Tidak hadir</span>
+          <span class="leg-sep" aria-hidden="true">|</span>
+          <span><i class="sw sw-backdate"></i>Backdate</span>
+          <span><i class="sw sw-conflict"></i>Konflik / Bentrok</span>
+        </div>
+      </div>
+
+      <div id="schedDailyView" class="sched-view-pane">
+        <div class="sched-team-strip" id="schedTeamSummary"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Timeline shift & jam kerja</h3>
+              <p class="panel-sub" id="schedDailyMeta"></p>
+            </div>
+            <button type="button" class="btn primary sm no-print" id="btnSchedAddTask">Tambah tugas</button>
+          </div>
+          <div id="sd" class="sched-timeline"></div>
+        </div>
+      </div>
+
+      <div id="schedWeeklyView" class="sched-view-pane hidden">
+        <div class="panel sched-week-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Matriks jadwal mingguan</h3>
+              <p class="panel-sub" id="schedWeeklyMeta">Senin–Minggu berdasarkan tanggal aktivitas aktual (activity_date)</p>
+            </div>
+          </div>
+          <div class="sched-matrix-scroll" id="swDesktopWrap">
+            <div id="sw"></div>
+          </div>
+          <div class="sched-mobile-accordion" id="swMobile"></div>
+        </div>
+      </div>
+
+      <div id="schedTooltip" class="sched-tooltip hidden" role="tooltip"></div>
+    </section>
+
+    <!-- KEHADIRAN -->
+    <section class="page" id="p-attendance">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Input kehadiran anggota</h3>
+            <p class="panel-sub">Mendukung backdate dan rentang tanggal selesai (disimpan atomik per hari). Gunakan tombol Edit di riwayat untuk mengubah catatan yang sudah ada.</p>
+          </div>
+        </div>
+        <form id="attForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="adate">Tanggal Activity / Mulai</label>
+              <input type="date" id="adate" required>
+            </div>
+            <div class="field">
+              <label for="aenddate">Tanggal Selesai <span class="muted">(opsional, multi-hari)</span></label>
+              <input type="date" id="aenddate">
+            </div>
+            <div class="field">
+              <label for="amem">Anggota</label>
+              <select id="amem" required></select>
+            </div>
+            <div class="field">
+              <label for="astat">Status kehadiran</label>
+              <select id="astat">
+                <option>Hadir</option>
+                <option>Izin</option>
+                <option>Sakit</option>
+                <option>Tidak hadir</option>
+              </select>
+            </div>
+            <div class="field full hidden" id="aRangeWrap">
+              <div class="range-preview" id="aRangePreview"></div>
+            </div>
+            <div class="field full hidden" id="aErrWrap">
+              <div class="range-err" id="aRangeErr" role="alert"></div>
+            </div>
+            <div class="field full">
+              <label for="anote">Keterangan / alasan <span class="muted">(wajib bila tidak hadir)</span></label>
+              <input id="anote" placeholder="Tuliskan alasan...">
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn primary" id="btnSaveAtt">Simpan kehadiran</button>
+            <button type="button" class="btn ghost" id="btnAllPresent">Tandai semua hadir</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel chart-panel">
+        <div class="panel-head">
+          <div>
+            <h3>Trend & komposisi kehadiran</h3>
+            <p class="panel-sub">Perubahan Hadir, Izin, Sakit, dan Tidak hadir berdasarkan tanggal aktivitas (activity_date).</p>
+          </div>
+          <div class="chart-controls">
+            <input type="month" id="amonth" aria-label="Pilih bulan rekap dan grafik">
+            <div class="seg-group" role="group" aria-label="Jenis grafik">
+              <span class="seg-slider" aria-hidden="true"></span>
+              <button type="button" class="seg-btn on" data-chart="line">Garis</button>
+              <button type="button" class="seg-btn" data-chart="bar">Batang</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="att-kpis" id="attPercentSummary"></div>
+        <div id="attCompBar" class="att-comp-strip"></div>
+
+        <div class="chart-legend-bar" id="attChartLegend" role="group" aria-label="Toggle seri grafik kehadiran"></div>
+
+        <div class="chart-stage tall" id="stageAtt">
+          <canvas id="cAtt" aria-label="Grafik trend persentase kehadiran bulanan"></canvas>
+          <div class="chart-empty hidden" id="emptyAtt">
+            <strong>Belum ada catatan kehadiran pada bulan ini</strong>
+            <span>Catat absensi di formulir atas atau pilih bulan lain untuk melihat grafik.</span>
+          </div>
+          <div class="chart-skeleton hidden" id="skelAtt" aria-hidden="true"></div>
+        </div>
+        <p class="footnote">Klik label legenda di atas untuk menampilkan/menyembunyikan seri. Arahkan kursor atau sentuh titik/batang untuk rincian jumlah absolut dan persentase.</p>
+      </div>
+
+      <div class="section-bar">
+        <div>
+          <h3>Riwayat kehadiran</h3>
+          <span class="quiet-meta mono" id="attHistCount">0 catatan</span>
+        </div>
+        <div class="toolbar">
+          <label class="inline-field">Dari <input type="date" id="hdateFrom" aria-label="Filter tanggal activity kehadiran mulai"></label>
+          <label class="inline-field">Sampai <input type="date" id="hdateTo" aria-label="Filter tanggal activity kehadiran selesai"></label>
+          <select id="hstat" aria-label="Filter status kehadiran">
+            <option value="">Semua status</option>
+            <option>Hadir</option>
+            <option>Izin</option>
+            <option>Sakit</option>
+            <option>Tidak hadir</option>
+          </select>
+          <button type="button" class="btn ghost sm" id="btnResetAttFilter">Reset filter</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal Activity</th>
+                <th>Anggota</th>
+                <th>Status</th>
+                <th>Keterangan / alasan</th>
+                <th>Dibuat/Diubah Sistem</th>
+                <th class="col-actions">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="atb"></tbody>
+          </table>
+        </div>
+        <div class="pagerbar" id="attHistPager"></div>
+      </div>
+
+      <div class="section-bar">
+        <div>
+          <h3>Rekap kehadiran bulanan</h3>
+          <span class="quiet-meta" id="attMonthLabel"></span>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Anggota</th>
+                <th class="num">Hadir</th>
+                <th class="num">Izin</th>
+                <th class="num">Sakit</th>
+                <th class="num">Tidak hadir</th>
+                <th class="num">Total</th>
+                <th class="num">% Hadir</th>
+              </tr>
+            </thead>
+            <tbody id="rtb"></tbody>
+          </table>
+        </div>
+        <div class="pagerbar" id="attRecapPager"></div>
+      </div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section class="page" id="p-reports">
+      <div class="report-head">
+        <div class="report-brand">
+          <div class="logo">
+            <svg viewBox="0 0 64 64" role="img" aria-label="Logo Daily Worker">
+              <defs><linearGradient id="ecoRep" x1="8" y1="4" x2="56" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#4ADE80"/><stop offset="1" stop-color="#047857"/></linearGradient></defs>
+              <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#ecoRep)"/>
+              <path d="M47 14C27 14 15 27 16.5 44c.3 3 1.5 5 3 6.5 3.5 1.5 7 1.5 10 .8C43 48.5 50 34 47 14Z" fill="#fff"/>
+              <path d="M20 49c5-9 12-18 22-27" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <b id="reportInst">Office Work Management</b>
+            <h3>Laporan Aktivitas Daily Worker</h3>
+            <span class="quiet-meta" id="reportPeriodMeta"></span>
+          </div>
+        </div>
+        <div class="actions no-print">
+          <button type="button" class="btn ghost" id="btnCsv">Ekspor CSV</button>
+          <button type="button" class="btn primary" id="btnPrint">Cetak laporan</button>
+        </div>
+      </div>
+
+      <div class="toolbar bar-panel no-print">
+        <label class="inline-field">Dari <input type="date" id="rfrom"></label>
+        <label class="inline-field">Sampai <input type="date" id="rto"></label>
+        <select id="rmem" aria-label="Filter anggota laporan"></select>
+        <input type="search" id="rsearch" placeholder="Cari tugas atau hasil..." aria-label="Cari di laporan">
+      </div>
+
+      <div class="kpi-grid" id="rstats"></div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">No</th>
+                <th>Tanggal Activity</th>
+                <th>Hari</th>
+                <th>PIC</th>
+                <th>Kelompok</th>
+                <th>Jenis</th>
+                <th>Deskripsi pekerjaan</th>
+                <th>Waktu</th>
+                <th>Status</th>
+                <th>Hasil / catatan</th>
+                <th>Dibuat/Diubah Sistem</th>
+              </tr>
+            </thead>
+            <tbody id="rptb"></tbody>
+          </table>
+        </div>
+        <div class="pagerbar" id="reportPager"></div>
+      </div>
+      <p class="footnote">Saat dicetak, seluruh baris yang sesuai filter akan tampil otomatis tanpa pemotongan halaman tabel.</p>
+    </section>
+
+    <!-- CUACA -->
+    <section class="page" id="p-weather">
+      <div class="wx-toolbar panel">
+        <div class="wx-search-wrap">
+          <form id="wxSearchForm" class="wx-search-form" autocomplete="off">
+            <svg viewBox="0 0 24 24" class="wx-search-ico" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="wxSearchInput" placeholder="Cari kota, wilayah, atau lokasi kerja..." aria-label="Cari lokasi cuaca">
+            <button type="submit" class="btn primary sm" id="wxSearchBtn">Cari</button>
+          </form>
+          <div id="wxSearchResults" class="wx-search-results hidden" role="listbox" aria-label="Hasil pencarian lokasi"></div>
+        </div>
+
+        <div class="wx-tool-actions">
+          <button type="button" class="btn ghost sm" id="wxGpsBtn">
+            <svg viewBox="0 0 24 24" class="btn-ico"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+            <span>Lokasi saya</span>
+          </button>
+          <button type="button" class="btn ghost sm" id="wxRefreshBtn" aria-label="Muat ulang cuaca">
+            <svg viewBox="0 0 24 24" class="btn-ico"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span>Perbarui</span>
+          </button>
+          <label class="wx-atm-switch" title="Sesuaikan suasana latar layar secara otomatis dengan cuaca terkini">
+            <input type="checkbox" id="wxAutoAtmToggle" checked>
+            <span class="wx-sw-track"><span class="wx-sw-thumb"></span></span>
+            <span>Suasana otomatis</span>
+          </label>
+        </div>
+
+        <div class="wx-city-chips" id="wxCityChips" aria-label="Pilih cepat kota"></div>
+
+        <div class="wx-scene-bar" id="wxSceneBar" role="group" aria-label="Pratinjau suasana kondisi cuaca">
+          <span class="wx-sb-label">Suasana cuaca</span>
+          <div class="wx-scene-btns">
+            <button type="button" class="wx-scene-btn on" data-scene="live">Aktual</button>
+            <button type="button" class="wx-scene-btn" data-scene="clear-day">Cerah</button>
+            <button type="button" class="wx-scene-btn" data-scene="cloudy">Berawan</button>
+            <button type="button" class="wx-scene-btn" data-scene="rain">Hujan</button>
+            <button type="button" class="wx-scene-btn" data-scene="storm">Badai</button>
+            <button type="button" class="wx-scene-btn" data-scene="clear-night">Malam</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="weatherBody" class="wx-body"></div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section class="page" id="p-settings">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Identitas perusahaan dan logo</h3>
+            <p class="panel-sub">Nama dan logo tampil di sidebar, login, tab browser, dan kop laporan.</p>
+          </div>
+        </div>
+        <div class="inline-row">
+          <input id="sinst" placeholder="Nama instansi atau departemen">
+          <button type="button" class="btn primary" id="btnSaveInst">Simpan nama</button>
+        </div>
+        <div class="logo-row">
+          <div class="logo lg-box" id="lprev"></div>
+          <div class="logo-controls">
+            <div class="actions flush">
+              <label class="btn ghost" for="lfile">Unggah logo</label>
+              <input type="file" id="lfile" accept="image/*" class="hidden">
+              <button type="button" class="btn danger sm" id="btnRmLogo">Hapus logo</button>
+            </div>
+            <p class="muted small-text">Gunakan gambar persegi (PNG/JPG, disarankan 256×256 px).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Kebijakan backdate & migrasi tanggal</h3>
+            <p class="panel-sub">Atur batas hari input ke masa lalu (backdate) untuk pekerjaan dan kehadiran. Isi <strong>0</strong> untuk hanya hari ini, atau <strong>-1</strong> tanpa batas.</p>
+          </div>
+        </div>
+        <div class="inline-row stack-sm">
+          <label class="inline-field" for="sBackdateMax">Batas backdate (hari)</label>
+          <input id="sBackdateMax" type="number" min="-1" max="365" step="1" class="num-input">
+          <button type="button" class="btn primary" id="btnSaveBackdate">Simpan kebijakan</button>
+          <button type="button" class="btn ghost" id="btnRunMigration">Migrasi data lama</button>
+        </div>
+        <p class="footnote" id="backdatePolicyHint"></p>
+      </div>
+
+      <div class="settings-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Anggota tim</h3>
+              <p class="panel-sub">Kelola daftar petugas aktif dan kelompok default.</p>
+            </div>
+          </div>
+          <div class="inline-row stack-sm">
+            <input id="nmem" placeholder="Nama lengkap">
+            <select id="mgrp"></select>
+            <button type="button" class="btn primary" id="btnAddMem">Tambah</button>
+          </div>
+          <div id="ml" class="item-list compact"></div>
+        </div>
+
+        <div class="settings-stack">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Kelompok / tim</h3>
+            </div>
+            <div class="inline-row">
+              <input id="ngrp" placeholder="Contoh: Tim Administrasi">
+              <button type="button" class="btn primary" id="btnAddGrp">Tambah</button>
+            </div>
+            <div id="gl" class="item-list compact"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Jenis tugas</h3>
+            </div>
+            <div class="inline-row">
+              <input id="ntyp" placeholder="Contoh: Inspeksi">
+              <button type="button" class="btn primary" id="btnAddTyp">Tambah</button>
+            </div>
+            <div id="yl" class="item-list compact"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Info lingkungan & berita banner Dashboard</h3>
+            <p class="panel-sub">Info bertanggal otomatis disembunyikan setelah masa tampil habis (14/30/60 hari). Termasuk 12 materi edukasi dan 6 arsip isu dari Daily Worker Pro.</p>
+          </div>
+          <label class="toggle-inline">
+            <input type="checkbox" id="chkShowArchive">
+            <span>Tampilkan arsip di banner</span>
+          </label>
+        </div>
+
+        <form id="newsForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="newsDate">Tanggal berita</label>
+              <input type="date" id="newsDate">
+            </div>
+            <div class="field">
+              <label for="newsCat">Kategori</label>
+              <select id="newsCat">
+                <option value="n">Isu lingkungan (tampil 14 hari)</option>
+                <option value="k">Info KLH (tampil 30 hari)</option>
+                <option value="p">PROPER KLH (tampil 60 hari)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newsSrc">Sumber</label>
+              <input id="newsSrc" placeholder="Contoh: Antara, KLH, BMKG">
+            </div>
+            <div class="field">
+              <label for="newsUrl">Link referensi (opsional)</label>
+              <input id="newsUrl" placeholder="https://...">
+            </div>
+            <div class="field full">
+              <label for="newsText">Isi berita (ringkas, 1–2 kalimat)</label>
+              <textarea id="newsText" placeholder="Tuliskan ringkasan isu lingkungan terbaru..."></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn primary">Tambah isu ke banner</button>
+          </div>
+        </form>
+
+        <div class="panel-divider"></div>
+        <h4 class="sub-heading">Info manual & tim</h4>
+        <div id="nl" class="item-list compact"></div>
+
+        <div class="panel-divider"></div>
+        <h4 class="sub-heading">Arsip berita bawaan (dari HTML Daily Worker Pro)</h4>
+        <div id="builtinNewsList" class="item-list compact"></div>
+
+        <div class="panel-divider"></div>
+        <div class="field full">
+          <label for="newsFeedUrl">Sumber berita otomatis (opsional, URL file JSON publik ber-CORS)</label>
+          <div class="inline-row">
+            <input id="newsFeedUrl" placeholder="https://.../berita-lingkungan.json">
+            <button type="button" class="btn ghost" id="btnSaveFeed">Simpan URL</button>
+          </div>
+          <p class="footnote">Format JSON: [{"date":"2026-11-27","text":"Ringkasan berita","src":"Nama sumber","cat":"p"}] (cat: n, k, atau p).</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Backup & pemulihan data</h3>
+            <p class="panel-sub">Unduh salinan JSON, pulihkan dari file backup, atau kembalikan dari salinan otomatis browser.</p>
+          </div>
+        </div>
+
+        <div id="backupInfo"></div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="btnBackup">Unduh backup (.json)</button>
+          <label class="btn ghost" for="importFile">Pulihkan dari file backup</label>
+          <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+        </div>
+
+        <div class="panel-divider"></div>
+        <h4 class="sub-heading">Salinan otomatis di browser</h4>
+        <p class="muted small-text mb-sm">Dibuat otomatis tiap ±30 menit saat ada perubahan, serta sebelum penghapusan atau pemulihan.</p>
+        <div class="table-card flat">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Jenis</th>
+                  <th>Isi data</th>
+                  <th class="col-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="snapList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/vendor/gsap.min.js"></script>
+<script src="/vendor/chart.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="motion.js"></script>
+<script src="weather.js"></script>
+<script src="charts.js"></script>
+<script src="schedule.js"></script>
+<script src="newsbanner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
