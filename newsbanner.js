@@ -5,7 +5,7 @@ window.DWNewsBanner = (() => {
     environment: {
       key: 'environment',
       label: 'Lingkungan',
-      image: 'src/assets/images/banner_env_forest_1797741517988.jpg',
+      image: 'banner_env_forest_1797741517988.jpg',
       motionClass: 'kb-zoom-in',
       durationSec: 36,
       scrim:
@@ -20,7 +20,7 @@ window.DWNewsBanner = (() => {
     proper: {
       key: 'proper',
       label: 'PROPER KLH',
-      image: 'src/assets/images/banner_proper_industry_1797741519131.jpg',
+      image: 'banner_proper_industry_1797741519131.jpg',
       motionClass: 'kb-pan-left',
       durationSec: 38,
       scrim:
@@ -35,7 +35,7 @@ window.DWNewsBanner = (() => {
     conservation: {
       key: 'conservation',
       label: 'Konservasi & KLH',
-      image: 'src/assets/images/banner_klh_conservation_1797741521047.jpg',
+      image: 'banner_klh_conservation_1797741521047.jpg',
       motionClass: 'kb-pan-right',
       durationSec: 40,
       scrim:
@@ -50,7 +50,7 @@ window.DWNewsBanner = (() => {
     weather: {
       key: 'weather',
       label: 'Peringatan Cuaca',
-      image: 'src/assets/images/banner_weather_alert_1797741520975.jpg',
+      image: 'banner_weather_alert_1797741520975.jpg',
       motionClass: 'kb-drift-up',
       durationSec: 32,
       scrim:
@@ -65,7 +65,7 @@ window.DWNewsBanner = (() => {
     climate: {
       key: 'climate',
       label: 'Kebijakan & Iklim',
-      image: 'src/assets/images/banner_climate_news_1797741520914.jpg',
+      image: 'banner_climate_news_1797741520914.jpg',
       motionClass: 'kb-pan-diag',
       durationSec: 42,
       scrim:
@@ -80,7 +80,7 @@ window.DWNewsBanner = (() => {
     operations: {
       key: 'operations',
       label: 'Info Tim',
-      image: 'src/assets/images/banner_team_ops_1797741522487.jpg',
+      image: 'banner_team_ops_1797741522487.jpg',
       motionClass: 'kb-zoom-out',
       durationSec: 38,
       scrim:

@@ -282,6 +282,7 @@ function out_(o) {
 }
 
 function doGet(e) {
+  if (!e) { tesCuaca(); return; } // dijalankan manual dari editor: jalankan tes cuaca
   return handle_(e.parameter || {});
 }
 
@@ -460,14 +461,16 @@ function quota_(st, b) {
 }
 function upErr_(o, msg) {
   if (quota_(o.status, o.data)) return err_(429, 'RESOURCE_EXHAUSTED', 'Kuota harian layanan telah tercapai.', { quotaExceeded: true });
-  return err_(o.status >= 400 && o.status < 600 ? o.status : 502, (o.data && o.data.error && o.data.error.status) || 'UPSTREAM_ERROR', msg);
+  const e = err_(o.status >= 400 && o.status < 600 ? o.status : 502, (o.data && o.data.error && o.data.error.status) || 'UPSTREAM_ERROR', msg);
+  e.error.detail = (o.data && o.data.error && o.data.error.message) || ('HTTP ' + o.status);
+  return e;
 }
 function gget_(url, headers) {
   try {
     const r = UrlFetchApp.fetch(url, { method: 'get', muteHttpExceptions: true, headers: Object.assign({ 'X-Goog-Maps-Solution-ID': MAPS_SOLUTION_ID }, headers || {}) });
     let d = null; try { d = JSON.parse(r.getContentText()); } catch (e) {}
     return { ok: r.getResponseCode() < 300, status: r.getResponseCode(), data: d };
-  } catch (e) { return { ok: false, status: 502, data: null }; }
+  } catch (e) { return { ok: false, status: 502, data: { error: { message: String(e) } } }; }
 }
 function pickName_(r) {
   if (!r) return { name: 'Lokasi Terpilih', region: '', formattedAddress: '' };
@@ -526,7 +529,7 @@ function weather_(p) {
       mk('forecast/days:lookup', { days: 7, pageSize: 7 }), mk('publicAlerts:lookup', { languageCode: 'id' })
     ].map(function (u) { return { url: u, muteHttpExceptions: true, headers: { 'X-Goog-Maps-Solution-ID': MAPS_SOLUTION_ID } }; }))
     .map(function (r) { let d = null; try { d = JSON.parse(r.getContentText()); } catch (e) {} return { ok: r.getResponseCode() < 300, status: r.getResponseCode(), data: d }; });
-  } catch (e) { return err_(502, 'NETWORK_ERROR', 'Gagal menghubungi layanan prakiraan cuaca.'); }
+  } catch (e) { const x = err_(502, 'NETWORK_ERROR', 'Gagal menghubungi layanan prakiraan cuaca.'); x.error.detail = String(e); return x; }
   const c = rs[0], h = rs[1], d = rs[2], a = rs[3];
   if (rs.some(function (x) { return quota_(x.status, x.data); })) return err_(429, 'RESOURCE_EXHAUSTED', 'Kuota harian layanan cuaca telah tercapai.', { quotaExceeded: true });
   if (!c.ok || !c.data) return upErr_(c, 'Gagal memuat kondisi cuaca terkini untuk lokasi ini.');
@@ -548,4 +551,10 @@ function weather_(p) {
   };
   try { const j = JSON.stringify(payload); if (j.length < 90000) cache.put(ck, j, 600); } catch (e) {}
   return payload;
+}
+
+// Jalankan SEKALI dari editor: pilih fungsi "tesCuaca" > Run. Ini memberi izin akses eksternal dan menampilkan penyebab error di Execution log.
+function tesCuaca() {
+  const r = weather_({ lat: '-6.2088', lng: '106.8456', refresh: '1' });
+  Logger.log(r.error ? 'GAGAL: ' + JSON.stringify(r.error) : 'BERHASIL: data cuaca diterima');
 }
