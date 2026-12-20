@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cek Pemasangan</title>
+<style>body{font:15px/1.6 system-ui,sans-serif;max-width:720px;margin:30px auto;padding:0 16px;color:#0d2a1b}h1{font-size:22px}li{margin:4px 0;list-style:none}.ok{color:#15803d}.no{color:#b91c1c;font-weight:700}input,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbb}button{background:#15803d;color:#fff;border:0;cursor:pointer}pre{background:#f1f5f3;padding:10px;border-radius:8px;white-space:pre-wrap}</style></head><body>
+<h1>Cek pemasangan Daily Worker</h1><p>Tanda ✗ merah berarti file itu belum terunggah ke GitHub (atau salah folder).</p><ul id="f"></ul>
+<h3>Cek koneksi Apps Script dan cuaca</h3><p><input id="c" type="password" placeholder="Kode akses tim"> <button onclick="api()">Tes</button></p><pre id="r">Belum dites.</pre>
+<script src="config.js"></script><script>
+const files=['index.html','style.css','app.js','config.js','data.js','motion.js','static-api.js','weather.js','charts.js','schedule.js','newsbanner.js','vendor/gsap.min.js','vendor/chart.umd.min.js','src/assets/images/banner_env_forest_1797741517988.jpg','src/assets/images/banner_proper_industry_1797741519131.jpg','src/assets/images/banner_klh_conservation_1797741521047.jpg','src/assets/images/banner_weather_alert_1797741520975.jpg','src/assets/images/banner_climate_news_1797741520914.jpg','src/assets/images/banner_team_ops_1797741522487.jpg'];
+files.forEach(async f=>{const li=document.createElement('li');li.textContent='… '+f;document.getElementById('f').append(li);try{const r=await fetch(f+'?t='+Date.now(),{cache:'no-store'});li.className=r.ok?'ok':'no';li.textContent=(r.ok?'✓ ':'✗ ')+f}catch(e){li.className='no';li.textContent='✗ '+f}});
+async function api(){const r=document.getElementById('r'),u=(window.CONFIG||{}).API_URL||'';if(!/^https?:/.test(u)){r.textContent='✗ API_URL di config.js belum diisi.';return}
+const k=encodeURIComponent(document.getElementById('c').value);let o='API_URL terisi.\n';
+try{const a=await(await fetch(u+'?action=ping&code='+k)).json();o+='Login/ping: '+JSON.stringify(a)+'\n'}catch(e){o+='✗ Apps Script tidak terjangkau: '+e.message+'\n'}
+try{const w=await(await fetch(u+'?action=weather&lat=-4.57&lng=105.25&code='+k)).json();o+='Cuaca: '+(w.error?'✗ '+JSON.stringify(w.error):'✓ berfungsi')+'\n'}catch(e){o+='✗ Cuaca gagal: '+e.message}
+r.textContent=o}
+</script></body></html>
