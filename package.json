@@ -1,0 +1,17 @@
+{
+  "name": "daily-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check data.js && node --check motion.js && node --check weather.js && node --check charts.js && node --check schedule.js && node --check newsbanner.js && node --check app.js && node --check config.js",
+    "lint": "node --check server.js && node --check data.js && node --check motion.js && node --check weather.js && node --check charts.js && node --check schedule.js && node --check newsbanner.js && node --check app.js && node --check config.js"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3",
+    "express": "^4.21.2",
+    "gsap": "^3.15.1"
+  }
+}
