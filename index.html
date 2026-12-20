@@ -2,8 +2,8 @@
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily Worker | Office Work Management</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312844a'/%3E%3Cpath fill='white' d='M47 14C27 14 15 27 16.500 44c.3 3 1.500 5 3 6.500 3.500 1.500 7 1.500 10 .8C43 48.500 50 34 47 14Z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3"></head><body>
 <div id="login" class="overlay"><div class="modal">
  <div class="logo"><svg viewBox="0 0 64 64"><path fill="#fff" d="M47 14C27 14 15 27 16.500 44c.3 3 1.500 5 3 6.500 3.500 1.500 7 1.500 10 .8C43 48.500 50 34 47 14Z"/></svg></div>
  <h2 id="ltitle">Daily Worker</h2>
@@ -15,7 +15,8 @@
  <nav id="nav"></nav><div class="sidefoot"><div class="me"><span class="dot" id="udot">DW</span><div><b id="uname">-</b><small>Petugas aktif</small></div></div><button class="link" onclick="logout()">Ganti pengguna</button></div></aside>
 <main><header class="top"><div><small id="today" class="muted"></small><h1 id="title">Dashboard</h1></div><div class="topr"><button class="pill" id="theme" onclick="toggleTheme()"></button><button class="pill" id="sync" onclick="load()" title="Klik untuk muat ulang"><i></i><span>Menghubungkan…</span></button></div></header>
 
-<section class="page" id="p-dashboard"><div class="hero"><div><p id="hd"></p><h2 id="hg"></h2><p class="sub">Semua perubahan dari anggota tim muncul di sini secara otomatis.</p></div><div id="ring"></div></div>
+<section class="page" id="p-dashboard"><div class="tick"><strong>Isu lingkungan terkini</strong><div class="tkw" id="tk"></div></div>
+<div class="hero"><div><p id="hd"></p><h2 id="hg"></h2><p class="sub">Semua perubahan dari anggota tim muncul di sini secara otomatis.</p></div><div id="ring"></div></div>
  <div class="stats" id="stats"></div>
  <div class="card"><h3>Pekerjaan 7 hari terakhir</h3><canvas id="cTask"></canvas><div class="lg" id="lgT"></div></div>
  <div class="cols"><div class="card"><h3>Pekerjaan hari ini</h3><div id="dt"></div></div><div><div class="card"><h3>Kehadiran hari ini</h3><div id="da"></div></div><div class="card"><h3>Aktivitas terbaru tim</h3><div id="feed"></div></div></div></div></section>
@@ -47,10 +48,11 @@
 <section class="page" id="p-reports"><div class="bar"><label>Dari <input type="date" id="rfrom" onchange="render()"></label><label>Sampai <input type="date" id="rto" onchange="render()"></label><select id="rmem" onchange="render()"></select><span class="grow"></span><button class="btn ghost" onclick="csv()">Ekspor CSV</button><button class="btn" onclick="print()">Cetak laporan</button></div>
  <div class="stats" id="rstats"></div><div class="tw"><table><thead><tr><th>No</th><th>Tanggal</th><th>PIC</th><th>Kelompok</th><th>Jenis</th><th>Pekerjaan</th><th>Waktu</th><th>Status</th><th>Hasil</th></tr></thead><tbody id="rptb"></tbody></table></div></section>
 
-<section class="page" id="p-settings"><div class="card"><h3>Identitas instansi</h3><div class="row"><input id="sinst" placeholder="Nama instansi"><button class="btn" onclick="saveInst()">Simpan</button></div><div class="row"><div class="logo" id="lprev"></div><label class="btn ghost" for="lfile">Unggah logo</label><input type="file" id="lfile" accept="image/*" class="hidden" onchange="upLogo(this)"><button class="btn red sm" onclick="rmLogo()">Hapus logo</button></div><p class="muted" style="margin:0">Nama dan logo tampil di sidebar dan halaman login untuk semua pengguna.</p></div>
+<section class="page" id="p-settings"><div class="card"><h3>Identitas perusahaan dan logo</h3><div class="row"><input id="sinst" placeholder="Nama instansi"><button class="btn" onclick="saveInst()">Simpan</button></div><div class="row"><div class="logo lgbox" id="lprev"></div><label class="btn" for="lfile">Unggah logo perusahaan</label><input type="file" id="lfile" accept="image/*" class="hidden" onchange="upLogo(this)"><button class="btn red sm" onclick="rmLogo()">Hapus logo</button></div><p class="muted" style="margin:0">Gunakan gambar persegi (PNG/JPG, disarankan 256 px). Nama dan logo tampil di sidebar, halaman login, dan tab browser untuk semua pengguna.</p></div>
+ <div class="card"><h3>Info dan berita manual</h3><p class="muted" style="margin-top:0">Info yang Anda tambahkan tampil lebih dulu di teks berjalan dashboard, di depan berita otomatis.</p><div class="row"><input id="ntit" placeholder="Judul info, mis. Jadwal audit PROPER 2026"><input id="nurl" placeholder="Link (opsional)"><button class="btn" onclick="addNews()">Tambah</button></div><div id="nl"></div></div>
  <div class="cols"><div class="card"><h3>Anggota tim</h3><div class="row"><input id="nmem" placeholder="Nama lengkap"><select id="mgrp"></select><button class="btn" onclick="addMem()">Tambah</button></div><div id="ml"></div></div>
  <div><div class="card"><h3>Kelompok</h3><div class="row"><input id="ngrp" placeholder="Contoh: Tim Administrasi"><button class="btn" onclick="addSimple('groups','ngrp')">Tambah</button></div><div id="gl"></div></div>
  <div class="card"><h3>Jenis tugas</h3><div class="row"><input id="ntyp" placeholder="Contoh: Inspeksi"><button class="btn" onclick="addSimple('types','ntyp')">Tambah</button></div><div id="yl"></div></div></div></div>
  <div class="card"><h3>Cadangan data</h3><p class="muted">Data tersimpan di Google Spreadsheet dan punya riwayat versi bawaan. Anda juga bisa mengunduh salinan JSON.</p><button class="btn ghost" onclick="backup()">Unduh cadangan (.json)</button></div></section>
 </main></div>
-<script src="config.js"></script><script src="app.js"></script></body></html>
+<script src="config.js?v=3"></script><script src="app.js?v=3"></script></body></html>

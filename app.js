@@ -29,7 +29,7 @@ async function doCode(){LS.dw_code=$('lcode').value.trim();$('lerr').textContent
 function showName(){$('step1').classList.add('hidden');$('step2').classList.remove('hidden');$('lname').innerHTML=S.members.map(m=>`<option>${esc(m.name)}</option>`).join('')}
 function doName(){LS.dw_user=$('lname').value;enter()}
 function logout(){delete LS.dw_user;$('login').classList.remove('hidden');showName()}
-function enter(){$('login').classList.add('hidden');const u=LS.dw_user;$('uname').textContent=u;$('udot').textContent=u.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();render()}
+function enter(){loadNews();$('login').classList.add('hidden');const u=LS.dw_user;$('uname').textContent=u;$('udot').textContent=u.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();render()}
 const me=()=>LS.dw_user||'';const stamp=()=>({by:me(),at:new Date().toISOString()});
 // ---- Helpers ----
 const TC={Selesai:'ok','Dalam proses':'wip',Hadir:'ok',Izin:'inf',Sakit:'wip','Tidak hadir':'bad'};
@@ -94,23 +94,30 @@ function toggleTheme(){theme(document.documentElement.dataset.theme==='dark'?'li
 function brand(){const g=k=>(S.settings.find(x=>x.key===k)||{}).value;let n=g('instansi'),l=g('logo');
   if(S.settings.length){try{LS.dw_brand=JSON.stringify({n,l})}catch(e){}}else{try{({n,l}=JSON.parse(LS.dw_brand||'{}'))}catch(e){}}
   n=n||'Daily Worker';document.title=n+' | Daily Worker';$('bname').textContent=n;$('ltitle').textContent=n;
-  document.querySelectorAll('.logo').forEach(e=>{if(l)e.innerHTML='<img alt="Logo" src="'+esc(l)+'">';else if(!e.querySelector('svg'))e.innerHTML=LEAF})}
+  {const fv=document.querySelector('link[rel=icon]');if(fv&&l)fv.href=l}document.querySelectorAll('.logo').forEach(e=>{if(l)e.innerHTML='<img alt="Logo" src="'+esc(l)+'">';else if(!e.querySelector('svg'))e.innerHTML=LEAF})}
 function upLogo(i){const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,96/Math.max(im.width,im.height));c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/png');if(u.length>45000)u=c.toDataURL('image/jpeg',.8);if(u.length>45000)return toast('Logo terlalu kompleks. Pakai gambar yang lebih sederhana.',1);put('settings',{key:'logo',value:u});toast('Logo disimpan.')};im.src=URL.createObjectURL(f);i.value=''}
 function rmLogo(){put('settings',{key:'logo',value:''});toast('Logo dihapus.')}
 function chart(id,labels,series,lg){const c=$(id),w=c.getBoundingClientRect().width||300,h=220,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;c.style.height=h+'px';
   const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);const cs=getComputedStyle(document.documentElement),mut=cs.getPropertyValue('--mut'),ln=cs.getPropertyValue('--line');
   const tot=labels.map((_,i)=>series.reduce((s,a)=>s+a.v[i],0)),mx=Math.max(4,...tot),p={l:30,r:8,t:10,b:26},ch=h-p.t-p.b,st=(w-p.l-p.r)/Math.max(labels.length,1),bw=Math.min(36,st*.62);
-  x.font='11px "Plus Jakarta Sans",sans-serif';x.strokeStyle=ln;x.fillStyle=mut;x.textAlign='right';
+  x.font='11px Inter,sans-serif';x.strokeStyle=ln;x.fillStyle=mut;x.textAlign='right';
   for(let k=0;k<=4;k++){const y=p.t+ch-ch*k/4;x.beginPath();x.moveTo(p.l,y);x.lineTo(w-p.r,y);x.stroke();x.fillText(Math.round(mx*k/4),p.l-6,y+4)}
   x.textAlign='center';labels.forEach((l,i)=>{const cx=p.l+st*(i+.5);let y=p.t+ch;series.forEach(a=>{const bh=a.v[i]/mx*ch;if(!bh)return;x.fillStyle=a.c;x.beginPath();x.roundRect(cx-bw/2,y-bh,bw,bh,4);x.fill();y-=bh});x.fillStyle=mut;x.fillText(l,cx,h-8)});
   if(!tot.some(Boolean))x.fillText('Belum ada data untuk ditampilkan',w/2,h/2);
   $(lg).innerHTML=series.map(a=>`<span><i style="background:${a.c}"></i>${a.n}</span>`).join('')}
 const _d=rDash,_a=rAtt;
-rDash=function(){_d();const dd=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return ymd(t)}),n=s=>dd.map(k=>S.tasks.filter(t=>t.date===k&&t.status===s).length);
+rDash=function(){_d();ticker();const dd=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return ymd(t)}),n=s=>dd.map(k=>S.tasks.filter(t=>t.date===k&&t.status===s).length);
   chart('cTask',dd.map(k=>k.slice(8)+'/'+k.slice(5,7)),[{n:'Selesai',c:'#10b981',v:n('Selesai')},{n:'Dalam proses',c:'#f59e0b',v:n('Dalam proses')},{n:'Belum dikerjakan',c:'#f43f5e',v:n('Belum dikerjakan')}],'lgT')};
 rAtt=function(){_a();const m=$('amonth').value||today().slice(0,7),ds=[...new Set(S.attendance.filter(a=>a.date.startsWith(m)).map(a=>a.date))].sort(),n=s=>ds.map(k=>S.attendance.filter(a=>a.date===k&&a.status===s).length);
   chart('cAtt',ds.map(k=>k.slice(8)),[{n:'Hadir',c:'#10b981',v:n('Hadir')},{n:'Izin',c:'#3b82f6',v:n('Izin')},{n:'Sakit',c:'#f59e0b',v:n('Sakit')},{n:'Tidak hadir',c:'#f43f5e',v:n('Tidak hadir')}],'lgA')};
 addEventListener('resize',()=>{if(LS.dw_user&&(page==='dashboard'||page==='attendance'))render()});
+async function loadNews(){try{S.auto=(await get('news')).news||[];LS.dw_news=JSON.stringify(S.auto)}catch(e){try{S.auto=JSON.parse(LS.dw_news||'[]')}catch(_){S.auto=[]}}if(page==='dashboard')ticker()}
+setInterval(()=>{if(LS.dw_user&&!document.hidden)loadNews()},18e5);
+function ticker(){const L=[...(S.news||[]).map(n=>({t:n.title,u:n.url,m:1})),...(S.auto||[]).map(n=>({t:n.t,u:n.u}))];
+  const h=L.map(n=>`<a${n.u?` href="${esc(n.u)}" target="_blank" rel="noopener"`:''}>${n.m?'<b>Info tim</b>':''}${esc(n.t)}</a>`).join('');
+  $('tk').innerHTML=L.length?`<div class="trk" style="animation-duration:${Math.max(40,L.length*8)}s">${h}${h}</div>`:'<span class="muted">Berita belum tersedia. Pastikan Apps Script sudah diperbarui, atau tambahkan info manual di Pengaturan.</span>'}
+function addNews(){const t=$('ntit').value.trim();if(!t)return toast('Isi judul info.',1);let u=$('nurl').value.trim();if(u&&!/^https?:\/\//.test(u))u='https://'+u;put('news',{id:Date.now().toString(36),title:t,url:u,...stamp()});$('ntit').value=$('nurl').value='';toast('Info ditambahkan ke teks berjalan.')}
+const _s=rSet;rSet=function(){_s();$('nl').innerHTML=(S.news||[]).map(n=>`<div class="item"><div><b>${esc(n.title)}</b><small>${esc(n.url||'Tanpa link')} · oleh ${esc(n.by)}</small></div><button class="btn red sm" onclick="del('news','id','${n.id}')">Hapus</button></div>`).join('')||'<div class="empty">Belum ada info manual.</div>'};
 // ---- Start ----
 ['tdate','adate','sdate'].forEach(i=>$(i).value=today());$('fdate').value='';$('amonth').value=today().slice(0,7);$('rfrom').value=today().slice(0,8)+'01';$('rto').value=today();
 brand();theme(LS.dw_theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));go('dashboard');
